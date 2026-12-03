@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyUni – Επιλογή μαθημάτων (V2)</title>
+<style>
+:root{
+  --accent:#1d3fa8;
+  --accent-dark:#14307f;
+  --accent-soft:#e8edfb;
+  --ink:#161d2e;
+  --muted:#566079;
+  --line:#d9deea;
+  --bg:#eef1f7;
+  --star:#e3a008;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,p{margin:0}
+
+.stage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.phone{
+  position:relative;width:390px;height:min(844px,calc(100vh - 32px));min-height:560px;
+  background:#fff;border-radius:36px;border:1px solid var(--line);
+  box-shadow:0 24px 60px rgba(22,29,46,.18);overflow:hidden;
+}
+.screen{display:none;flex-direction:column;height:100%}
+.screen.active{display:flex}
+
+/* language toggle */
+.lang{
+  position:absolute;top:14px;right:16px;z-index:5;min-height:36px;padding:0 12px;border-radius:18px;
+  border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:700;color:var(--accent);
+}
+.lang:hover{background:var(--accent-soft)}
+
+/* top bar */
+.top{padding:16px 20px 6px}
+.bar{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding-right:64px}
+.back{
+  display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 8px;margin-left:-8px;
+  background:none;border:0;border-radius:22px;color:var(--accent);font-weight:600;font-size:16px;
+}
+.back:hover{background:var(--accent-soft)}
+.step{font-size:14px;font-weight:600;color:var(--muted)}
+.progress{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.progress i{height:6px;border-radius:3px;background:var(--accent-soft)}
+.progress i.on{background:var(--accent)}
+
+/* content */
+.content{flex:1;overflow-y:auto;padding:10px 20px 20px}
+.content h1{font-size:26px;line-height:1.2;font-weight:800;letter-spacing:-.01em;outline:none}
+.help{margin-top:8px;font-size:15px;line-height:1.45;color:var(--muted)}
+.label{margin:22px 0 10px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.footer{padding:12px 20px 22px;border-top:1px solid var(--line);background:#fff;display:flex;flex-direction:column;gap:8px}
+.primary,.secondary{
+  width:100%;min-height:54px;border-radius:16px;font-size:17px;font-weight:700;border:2px solid var(--accent);
+}
+.primary{background:var(--accent);color:#fff}
+.primary:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
+.secondary{background:#fff;color:var(--accent)}
+.secondary:hover{background:var(--accent-soft)}
+.select{
+  width:100%;min-height:50px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-size:16px;
+}
+
+/* welcome */
+.welcome{justify-content:space-between}
+.welcome .content{display:flex;flex-direction:column;justify-content:center;padding:28px 26px 10px}
+.logo{
+  width:64px;height:64px;border-radius:18px;background:var(--accent);color:#fff;display:flex;align-items:center;
+  justify-content:center;font-size:34px;font-weight:800;margin-bottom:18px;
+}
+.brand{font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.welcome h1{margin-top:6px;font-size:30px}
+.points{list-style:none;margin:26px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.points li{display:flex;gap:14px;align-items:flex-start;font-size:16px;line-height:1.4}
+.points b{
+  flex:none;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent);
+  display:flex;align-items:center;justify-content:center;font-size:15px;
+}
+.fine{margin-top:22px;font-size:13px;line-height:1.45;color:var(--muted)}
+
+/* grades */
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row .sub{flex:1;font-size:16px;font-weight:600;line-height:1.3}
+.row.nt .sub{color:var(--muted)}
+.stepper{display:flex;align-items:center;gap:6px}
+.sbtn{
+  width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:20px;font-weight:600;
+  color:var(--accent);line-height:1;
+}
+.sbtn:hover{background:var(--accent-soft)}
+.sbtn:disabled{opacity:.35;cursor:default}
+.stepper input{
+  width:56px;height:40px;text-align:center;font-size:18px;font-weight:700;border:1.5px solid var(--line);border-radius:12px;
+  -moz-appearance:textfield;appearance:textfield;
+}
+.stepper input:disabled{background:#f4f6fa;color:var(--muted)}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.rowtools{display:flex;gap:6px;margin-top:6px}
+.mini{
+  min-height:32px;padding:0 10px;border-radius:16px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:600;color:var(--muted);
+}
+.mini[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.mini:hover{border-color:var(--accent)}
+.gwrap{border-bottom:1px solid var(--line);padding-bottom:10px}
+.gwrap .row{border-bottom:0;padding-bottom:0}
+.addrow{display:flex;gap:8px;margin-top:14px}
+.addrow .select{flex:1;min-height:46px;font-size:15px}
+.addrow button{min-height:46px;padding:0 16px;border-radius:14px;border:2px solid var(--accent);background:#fff;color:var(--accent);font-weight:700}
+.out{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.45}
+
+/* chips and slider */
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{
+  min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--line);background:#fff;font-size:16px;font-weight:600;
+}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.years{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.years .chip{min-width:0;padding:0;min-height:56px;border-radius:16px;font-size:20px;font-weight:800}
+.picked{margin-top:18px;padding:14px 16px;border-radius:16px;background:var(--accent-soft);font-size:15px;line-height:1.45}
+.slider{width:100%;height:44px;accent-color:var(--accent);margin:0}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.wl{margin-top:6px;font-size:16px;font-weight:700;color:var(--accent)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg .chip{padding:0 6px;font-size:14px;border-radius:14px}
+.live{
+  padding:10px 14px;border-radius:14px;background:var(--accent-soft);display:flex;flex-direction:column;gap:1px;
+}
+.live .k{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.04em;text-transform:uppercase}
+.live strong{font-size:16px}
+.live span.s{font-size:13px;color:var(--muted)}
+
+/* results */
+.sum{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted);line-height:1.4}
+.linkbtn{
+  flex:none;min-height:44px;padding:0 10px;background:none;border:0;color:var(--accent);font-weight:700;font-size:15px;text-decoration:underline;
+}
+.legend{margin-top:4px;padding:10px 14px;border-radius:12px;background:var(--accent-soft);font-size:14px;line-height:1.4}
+.legend summary{cursor:pointer;font-weight:700;color:var(--accent);list-style:none}
+.legend summary::-webkit-details-marker{display:none}
+.legend p{margin-top:6px}
+.card{
+  position:relative;margin-top:12px;padding:14px;background:#fff;border:1.5px solid var(--line);border-radius:18px;
+}
+.card:hover{border-color:var(--accent)}
+.cardbtn{display:block;width:100%;text-align:left;background:none;border:0;padding:0}
+.c-top{display:flex;align-items:center;gap:12px;padding-right:44px}
+.rank{
+  flex:none;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:15px;
+  display:flex;align-items:center;justify-content:center;
+}
+.c-name{flex:1;font-size:17px;font-weight:700;display:flex;flex-direction:column;gap:2px}
+.best{font-style:normal;font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.04em;text-transform:uppercase}
+.c-score{display:flex;align-items:baseline;gap:2px}
+.c-score b{font-size:24px;font-weight:800;color:var(--accent)}
+.c-score small{font-size:13px;color:var(--muted)}
+.c-mid{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:15px}
+.c-info{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{display:inline-flex;align-items:center;min-height:26px;padding:0 9px;border-radius:13px;background:#f4f6fa;font-size:12.5px;font-weight:600;color:var(--ink)}
+.tag.exempt{background:#e6f5ec;color:#17663a}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px;border-radius:14px;font-size:13px;font-weight:700;
+  border:1.5px solid var(--accent);white-space:nowrap;
+}
+.pill.high{background:var(--accent);color:#fff}
+.pill.medium{background:var(--accent-soft);color:var(--accent)}
+.pill.low{background:#fff;color:var(--muted);border-color:var(--line)}
+.meter{display:block;height:8px;border-radius:4px;background:var(--accent-soft);margin-top:12px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .3s}
+.c-go{display:flex;align-items:center;justify-content:flex-end;gap:2px;margin-top:8px;font-size:14px;font-weight:700;color:var(--accent)}
+.star{
+  position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:none;font-size:24px;line-height:1;color:#b8c0d2;
+}
+.star[aria-pressed="true"]{color:var(--star)}
+.star:hover{background:var(--accent-soft)}
+.note{margin-top:18px;font-size:13px;line-height:1.45;color:var(--muted);text-align:center}
+.empty{margin-top:18px;padding:16px;border-radius:16px;border:1.5px dashed var(--line);font-size:15px;line-height:1.45;color:var(--muted)}
+.toast{
+  position:absolute;left:50%;bottom:160px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;
+  background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;font-weight:600;transition:all .25s;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* detail */
+.hero{
+  margin-top:16px;padding:18px;border-radius:20px;background:var(--accent-soft);display:flex;flex-direction:column;gap:8px;align-items:flex-start;
+}
+.hero .k{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.04em;text-transform:uppercase}
+.hero .big{font-size:40px;font-weight:800;letter-spacing:-.02em;color:var(--accent-dark)}
+.hero .k2{font-size:15px;color:var(--ink)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.fact{padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);font-size:14px;line-height:1.35}
+.fact span{display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.fact.wide{grid-column:1 / -1}
+.why{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;counter-reset:w}
+.why li{
+  counter-increment:w;position:relative;padding:14px 14px 14px 52px;border:1.5px solid var(--line);border-radius:16px;font-size:15px;line-height:1.45;
+}
+.why li::before{
+  content:counter(w);position:absolute;left:14px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;
+  font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;
+}
+.why li.miss{color:var(--muted);border-style:dashed}
+.fitline{margin-top:12px;font-size:14px;line-height:1.45;color:var(--muted)}
+.part{margin-top:12px}
+.part .pl{display:flex;justify-content:space-between;font-size:15px}
+.part small{color:var(--muted);font-size:13px}
+.part .meter{margin-top:6px}
+
+/* my list + compare */
+.saved{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.saved label{flex:1;display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600}
+.saved input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+.saved small{display:block;font-size:13px;font-weight:500;color:var(--muted)}
+.cmp{width:100%;border-collapse:collapse;margin-top:12px;font-size:13.5px;table-layout:fixed}
+.cmp th,.cmp td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.35}
+.cmp thead th{font-size:13.5px;color:var(--accent)}
+.cmp tbody th{font-weight:600;color:var(--muted);width:30%}
+.cmp td.win{font-weight:800;color:var(--accent-dark)}
+
+@media (max-width:520px){
+  body{background:#fff}
+  .stage{padding:0;align-items:stretch}
+  .phone{width:100%;height:100vh;height:100dvh;min-height:0;border-radius:0;border:0;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<main class="stage">
+<div class="phone">
+
+  <button class="lang" id="langBtn" data-action="lang" aria-label="Switch language">EN</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- 1. Welcome -->
+  <section class="screen welcome active" id="s1" aria-labelledby="h1">
+    <div class="content">
+      <div class="logo" aria-hidden="true">M</div>
+      <p class="brand">MyUni</p>
+      <h1 id="h1" tabindex="-1" data-i18n="w_title"></h1>
+      <p class="help" data-i18n="w_help"></p>
+      <ul class="points">
+        <li><b>1</b><span data-i18n="w_p1"></span></li>
+        <li><b>2</b><span data-i18n="w_p2"></span></li>
+        <li><b>3</b><span data-i18n="w_p3"></span></li>
+      </ul>
+      <p class="fine" data-i18n="w_fine"></p>
+    </div>
+    <div class="footer">
+      <button class="primary" data-action="go" data-to="2" data-i18n="w_start"></button>
+      <button class="secondary" data-action="go" data-to="7" id="welcomeList"></button>
+    </div>
+  </section>
+
+  <!-- 2. Department + year -->
+  <section class="screen" id="s2" aria-labelledby="h2">
+    <header class="top">
+      <div class="bar">
+        <button class="back" data-action="go" data-to="1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span data-i18n="back"></span></button>
+        <span class="step" data-i18n="step1"></span>
+      </div>
+      <div class="progress" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+    </header>
+    <div class="content">
+      <h1 id="h2" tabindex="-1" data-i18n="y_title"></h1>
+      <p class="help" data-i18n="y_help"></p>
+      <h2 class="label"><label for="dept" data-i18n="dept"></label></h2>
+      <select class="select" id="dept"></select>
+      <h2 class="label" data-i18n="year"></h2>
+      <div class="chips years" id="years" role="group"></div>
+      <p class="picked" id="picked" aria-live="polite"></p>
+    </div>
+    <div class="footer">
+      <button class="primary" data-action="go" data-to="3" data-i18n="continue"></button>
+    </div>
+  </section>
+
+  <!-- 3. Interests, workload, priority -->
+  <section class="screen" id="s3" aria-labelledby="h3">
+    <header class="top">
+      <div class="bar">
+        <button class="back" data-action="go" data-to="2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span data-i18n="back"></span></button>
+        <span class="step" data-i18n="step2"></span>
+      </div>
+      <div class="progress" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+    </header>
+    <div class="content">
+      <h1 id="h3" tabindex="-1" data-i18n="i_title"></h1>
+      <p class="help" data-i18n="i_help"></p>
+      <h2 class="label" data-i18n="topics"></h2>
+      <div class="chips" id="chips"></div>
+      <h2 class="label" data-i18n="workload"></h2>
+      <input class="slider" id="slider" type="range" min="1" max="5" step="1" value="3">
+      <div class="scale" aria-hidden="true"><span data-i18n="light"></span><span data-i18n="medium"></span><span data-i18n="heavy"></span></div>
+      <p class="wl" id="wl" aria-live="polite"></p>
+      <h2 class="label" data-i18n="priority"></h2>
+      <div class="seg" id="prio" role="group"></div>
+      <p class="out" id="prioHelp"></p>
+    </div>
+    <div class="footer">
+      <div class="live" id="top" aria-live="polite"></div>
+      <button class="primary" data-action="go" data-to="4" data-i18n="continue"></button>
+    </div>
+  </section>
+
+  <!-- 4. Past grades -->
+  <section class="screen" id="s4" aria-labelledby="h4">
+    <header class="top">
+      <div class="bar">
+        <button class="back" data-action="go" data-to="3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span data-i18n="back"></span></button>
+        <span class="step" data-i18n="step3"></span>
+      </div>
+      <div class="progress" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+    </header>
+    <div class="content">
+      <h1 id="h4" tabindex="-1" data-i18n="g_title"></h1>
+      <p class="help" data-i18n="g_help"></p>
+      <div id="grades" style="margin-top:10px"></div>
+      <div class="addrow">
+        <select class="select" id="addSel" aria-label="Add course"></select>
+        <button data-action="add" data-i18n="add"></button>
+      </div>
+      <p class="out" data-i18n="g_out"></p>
+    </div>
+    <div class="footer">
+      <button class="primary" data-action="go" data-to="5" data-i18n="see_recs"></button>
+    </div>
+  </section>
+
+  <!-- 5. Recommendations -->
+  <section class="screen" id="s5" aria-labelledby="h5">
+    <header class="top">
+      <div class="bar">
+        <button class="back" data-action="go" data-to="4"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span data-i18n="back"></span></button>
+        <span class="step" data-i18n="step4"></span>
+      </div>
+      <div class="progress" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+    </header>
+    <div class="content">
+      <h1 id="h5" tabindex="-1" data-i18n="r_title"></h1>
+      <p class="help" data-i18n="r_help"></p>
+      <div class="sum"><span id="summary"></span><button class="linkbtn" data-action="go" data-to="3" data-i18n="edit"></button></div>
+      <details class="legend"><summary data-i18n="conf_q"></summary><p data-i18n="conf_a"></p></details>
+      <p class="out" id="deptNote"></p>
+      <div id="list"></div>
+      <p class="note" data-i18n="estimates"></p>
+    </div>
+    <div class="footer">
+      <button class="primary" data-action="go" data-to="7" id="listBtn"></button>
+      <button class="secondary" data-action="reset" data-i18n="start_over"></button>
+    </div>
+  </section>
+
+  <!-- 6. Course detail -->
+  <section class="screen" id="s6" aria-label="Course detail">
+    <header class="top">
+      <div class="bar">
+        <button class="back" data-action="back6"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span data-i18n="back"></span></button>
+      </div>
+    </header>
+    <div class="content" id="detail"></div>
+    <div class="footer">
+      <button class="primary" data-action="star" id="detailStar"></button>
+      <button class="secondary" data-action="back6" data-i18n="back_results"></button>
+    </div>
+  </section>
+
+  <!-- 7. My list + compare -->
+  <section class="screen" id="s7" aria-labelledby="h7">
+    <header class="top">
+      <div class="bar">
+        <button class="back" data-action="back7"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span data-i18n="back"></span></button>
+      </div>
+    </header>
+    <div class="content">
+      <h1 id="h7" tabindex="-1" data-i18n="l_title"></h1>
+      <p class="help" data-i18n="l_help"></p>
+      <div id="savedList"></div>
+      <div id="compare"></div>
+    </div>
+    <div class="footer">
+      <button class="primary" data-action="go" data-to="5" data-i18n="back_results"></button>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<script>
+(function () {
+  /* ---------- texts (Greek default, English option) ---------- */
+  var T = {
+    el: {
+      w_title: 'Διάλεξε μαθήματα επιλογής με δεδομένα, όχι στην τύχη.',
+      w_help: 'Το MyUni κοιτάει τους βαθμούς σου και τι σου αρέσει, προβλέπει πώς θα τα πας σε κάθε μάθημα επιλογής και σου τα κατατάσσει.',
+      w_p1: 'Πες μας τμήμα, έτος, ενδιαφέροντα και πόσο διάβασμα θέλεις',
+      w_p2: 'Πρόσθεσε τους βαθμούς από μαθήματα που έχεις περάσει',
+      w_p3: 'Δες προβλεπόμενο βαθμό, τρόπο εξέτασης και φτιάξε τη λίστα σου',
+      w_fine: 'Παίρνει περίπου ένα λεπτό. Υπάρχουν ήδη συμπληρωμένα δεδομένα-παράδειγμα. Πρόκειται για demo: οι προβλέψεις είναι ενδεικτικές.',
+      w_start: 'Ξεκίνα',
+      back: 'Πίσω', continue: 'Συνέχεια', edit: 'Αλλαγή',
+      step1: 'Βήμα 1 από 4', step2: 'Βήμα 2 από 4', step3: 'Βήμα 3 από 4', step4: 'Βήμα 4 από 4',
+      y_title: 'Σε ποιο τμήμα και έτος είσαι;',
+      y_help: 'Το έτος καθορίζει ποια μαθήματα επιλογής μπορείς να δηλώσεις. Το τμήμα καθορίζει το πρόγραμμα σπουδών.',
+      dept: 'Τμήμα', year: 'Έτος σπουδών',
+      picked: function (y, n) { return 'Επέλεξες: ' + y + '. Διαθέσιμα μαθήματα επιλογής: ' + n + '.'; },
+      yearLabel: function (y) { return y === '4+' ? '4ο έτος ή μεγαλύτερο' : y + 'ο έτος'; },
+      i_title: 'Τι σε ενδιαφέρει;',
+      i_help: 'Διάλεξε θέματα, πόσο διάβασμα θέλεις και τι μετράει περισσότερο για σένα. Η κορυφαία πρόταση αλλάζει όσο επιλέγεις.',
+      topics: 'Θέματα (πάτα για επιλογή)', workload: 'Εβδομαδιαίο διάβασμα ανά μάθημα',
+      light: 'Λίγο', medium: 'Μέτριο', heavy: 'Πολύ',
+      hoursTxt: function (l, h) { return l + ' · περίπου ' + h + ' ώρες την εβδομάδα'; },
+      priority: 'Τι μετράει περισσότερο για σένα;',
+      prio: { balanced: 'Ισορροπία', interest: 'Ενδιαφέροντα', grade: 'Βαθμός' },
+      prioHelp: function (w) { return 'Βάρη στο score: βαθμός ' + w.g + '% · ενδιαφέροντα ' + w.i + '% · φόρτος ' + w.w + '%'; },
+      topNow: 'Κορυφαία πρόταση τώρα',
+      topLine: function (s, r) { return 'Score ' + s + '/100 · Προβλεπόμενος βαθμός ' + r; },
+      g_title: 'Οι βαθμοί σου',
+      g_help: 'Πρόσθεσε μαθήματα που έχεις περάσει ή σβήσε όσα δεν σε αφορούν. Αν δεν έχεις πάρει κάποιο, πάτα «Δεν το έχω πάρει».',
+      add: 'Προσθήκη', addPh: 'Πρόσθεσε μάθημα…', addCore: 'Υποχρεωτικά', addElect: 'Επιλογής που έχω περάσει',
+      notTaken: 'Δεν το έχω πάρει', remove: 'Αφαίρεση',
+      g_out: 'Βαθμοί με άριστα το 10. Μαθήματα επιλογής που έχεις ήδη περάσει δεν εμφανίζονται στις προτάσεις.',
+      see_recs: 'Δες τις προτάσεις μου',
+      r_title: 'Προτεινόμενα μαθήματα επιλογής',
+      r_help: 'Κατάταξη με βάση τον προβλεπόμενο βαθμό, τα ενδιαφέροντα και τον φόρτο. Πάτα το ☆ για να αποθηκεύσεις ένα μάθημα στη λίστα σου.',
+      conf_q: 'ⓘ Τι σημαίνει η βεβαιότητα (Confidence);',
+      conf_a: 'Δείχνει πόσους από τους σχετικούς βαθμούς σου έχουμε για την πρόβλεψη. Υψηλή = και οι 3 σχετικοί βαθμοί, Μέτρια = 2, Χαμηλή = 1 ή κανένας. Με χαμηλή βεβαιότητα το εύρος του βαθμού είναι πιο αβέβαιο.',
+      deptNote: 'Στο demo υπάρχουν δεδομένα μόνο για το Τμήμα Μάρκετινγκ και Επικοινωνίας. Βλέπεις τα μαθήματα αυτού του τμήματος.',
+      estimates: 'Οι προβλέψεις είναι εκτιμήσεις, όχι εγγυήσεις.',
+      start_over: 'Από την αρχή', back_results: 'Πίσω στις προτάσεις',
+      myList: function (n) { return 'Η λίστα μου (' + n + ')'; },
+      best: 'Καλύτερη επιλογή', pred: 'Προβλεπόμενος βαθμός', seeWhy: 'Δες γιατί',
+      confTxt: { High: 'Υψηλή βεβαιότητα', Medium: 'Μέτρια βεβαιότητα', Low: 'Χαμηλή βεβαιότητα' },
+      noTopics: 'χωρίς θέματα', wlShort: 'Φόρτος',
+      noResults: 'Κανένα διαθέσιμο μάθημα επιλογής για αυτές τις ρυθμίσεις.',
+      d_pred: 'Προβλεπόμενος βαθμός (0–10)',
+      d_rank: function (s, r, n) { return 'Score <b>' + s + '/100</b> · Θέση ' + r + ' από ' + n; },
+      d_exam: 'Τρόπος εξέτασης', d_ects: 'ECTS', d_hours: 'Φόρτος', d_years: 'Διαθέσιμο από',
+      hoursWk: function (h) { return '~' + h + ' ώρες/εβδ.'; },
+      fromYear: function (y) { return y + 'ο έτος'; },
+      d_why: 'Γιατί σου το προτείνουμε', d_build: 'Πώς βγαίνει το score',
+      reason: function (c, g, tone, what) { return 'Βαθμός στο μάθημα «' + c + '»: <b>' + g + '</b> — ' + tone + ' ένδειξη για ' + what + '.'; },
+      missing: function (c) { return 'Δεν έχεις βαθμό στο μάθημα «' + c + '». Γι\' αυτό η βεβαιότητα είναι χαμηλότερη.'; },
+      tone: function (g) { return g >= 8 ? 'ισχυρή' : g >= 7 ? 'καλή' : 'πιο αδύναμη'; },
+      matched: function (m) { return 'Ενδιαφέροντα που ταιριάζουν: ' + m + '. '; },
+      noMatch: 'Κανένα από τα θέματα που διάλεξες δεν ταιριάζει σε αυτό το μάθημα. ',
+      wlLine: function (d, u) { return 'Το μάθημα έχει ' + d + ' φόρτο και εσύ διάλεξες «' + u + '».'; },
+      diff: { 2: 'μικρό', 3: 'μέτριο', 4: 'μεγάλο' },
+      b_grade: 'Προβλεπόμενος βαθμός', b_int: 'Ταίριασμα ενδιαφερόντων', b_fit: 'Ταίριασμα φόρτου', ofScore: 'του score',
+      save: '☆ Αποθήκευση στη λίστα μου', saved: '★ Στη λίστα μου — αφαίρεση',
+      toastSaved: 'Αποθηκεύτηκε στη λίστα σου', toastRemoved: 'Αφαιρέθηκε από τη λίστα',
+      l_title: 'Η λίστα μου',
+      l_help: 'Τα μαθήματα που αποθήκευσες μένουν εδώ και την επόμενη φορά. Τσέκαρε 2–3 για σύγκριση.',
+      l_empty: 'Δεν έχεις αποθηκεύσει μαθήματα ακόμα. Πάτα το ☆ σε μια πρόταση για να μπει εδώ.',
+      l_notAvail: 'δεν είναι διαθέσιμο για το έτος σου',
+      cmpTitle: 'Σύγκριση', cmpHint: 'Τσέκαρε τουλάχιστον 2 μαθήματα για σύγκριση.', cmpMax: 'Μέχρι 3 μαθήματα στη σύγκριση',
+      cmpRows: { score: 'Score', pred: 'Βαθμός', conf: 'Βεβαιότητα', exam: 'Εξέταση', ects: 'ECTS', hours: 'Φόρτος' },
+      confShort: { High: 'Υψηλή', Medium: 'Μέτρια', Low: 'Χαμηλή' },
+      langBtn: 'EN', langAria: 'Switch to English'
+    },
+    en: {
+      w_title: 'Choose your electives with data, not guesswork.',
+      w_help: 'MyUni looks at your grades and what you enjoy, predicts how well you would do in each elective, and ranks them for you.',
+      w_p1: 'Tell us your department, year, interests and workload',
+      w_p2: 'Add grades from courses you have passed',
+      w_p3: 'See predicted grades and exam format, and build your list',
+      w_fine: 'Takes about a minute. Example data is already filled in. This is a demo: all predictions are examples.',
+      w_start: 'Get started',
+      back: 'Back', continue: 'Continue', edit: 'Edit',
+      step1: 'Step 1 of 4', step2: 'Step 2 of 4', step3: 'Step 3 of 4', step4: 'Step 4 of 4',
+      y_title: 'Which department and year?',
+      y_help: 'Your year decides which electives you can take. Your department decides the study programme.',
+      dept: 'Department', year: 'Year of study',
+      picked: function (y, n) { return 'You selected: ' + y + '. Electives available: ' + n + '.'; },
+      yearLabel: function (y) { return y === '4+' ? 'Year 4 or above' : 'Year ' + y; },
+      i_title: 'What are you into?',
+      i_help: 'Choose topics, how much work you want and what matters most to you. The top match updates as you choose.',
+      topics: 'Topics (tap to select)', workload: 'Weekly workload per elective',
+      light: 'Light', medium: 'Medium', heavy: 'Heavy',
+      hoursTxt: function (l, h) { return l + ' · about ' + h + ' hours a week'; },
+      priority: 'What matters most to you?',
+      prio: { balanced: 'Balanced', interest: 'Interests', grade: 'Grade' },
+      prioHelp: function (w) { return 'Score weights: grade ' + w.g + '% · interests ' + w.i + '% · workload ' + w.w + '%'; },
+      topNow: 'Your top match right now',
+      topLine: function (s, r) { return 'Score ' + s + '/100 · Predicted grade ' + r; },
+      g_title: 'Your grades',
+      g_help: 'Add courses you have passed or remove the ones that do not apply. If you have not taken one, tap “Not taken”.',
+      add: 'Add', addPh: 'Add a course…', addCore: 'Core courses', addElect: 'Electives I have passed',
+      notTaken: 'Not taken', remove: 'Remove',
+      g_out: 'Grades are out of 10. Electives you have already passed are left out of your recommendations.',
+      see_recs: 'See my recommendations',
+      r_title: 'Your recommended electives',
+      r_help: 'Ranked by predicted grade, interests and workload. Tap ☆ to save a course to your list.',
+      conf_q: 'ⓘ What does confidence mean?',
+      conf_a: 'It shows how many of your related grades we have for the prediction. High = all 3 related grades, Medium = 2, Low = 1 or none. With low confidence the grade range is less certain.',
+      deptNote: 'This demo only has data for the Department of Marketing and Communication. You are seeing that department’s electives.',
+      estimates: 'Predictions are estimates, not guarantees.',
+      start_over: 'Start over', back_results: 'Back to results',
+      myList: function (n) { return 'My list (' + n + ')'; },
+      best: 'Best match', pred: 'Predicted grade', seeWhy: 'See why',
+      confTxt: { High: 'High confidence', Medium: 'Medium confidence', Low: 'Low confidence' },
+      noTopics: 'no topics', wlShort: 'Workload',
+      noResults: 'No electives available for these settings.',
+      d_pred: 'Predicted grade (0–10)',
+      d_rank: function (s, r, n) { return 'Score <b>' + s + '/100</b> · Rank ' + r + ' of ' + n; },
+      d_exam: 'Exam format', d_ects: 'ECTS', d_hours: 'Workload', d_years: 'Available from',
+      hoursWk: function (h) { return '~' + h + ' hrs/week'; },
+      fromYear: function (y) { return 'Year ' + y; },
+      d_why: 'Why we recommend it', d_build: 'How the score is built',
+      reason: function (c, g, tone, what) { return 'Your “' + c + '” grade: <b>' + g + '</b> — a ' + tone + ' signal for ' + what + '.'; },
+      missing: function (c) { return 'You have no grade for “' + c + '”, so confidence is lower.'; },
+      tone: function (g) { return g >= 8 ? 'strong' : g >= 7 ? 'solid' : 'weaker'; },
+      matched: function (m) { return 'Interests matched: ' + m + '. '; },
+      noMatch: 'None of your selected topics match this course. ',
+      wlLine: function (d, u) { return 'This course has a ' + d + ' workload, and you chose “' + u + '”.'; },
+      diff: { 2: 'light', 3: 'medium', 4: 'heavy' },
+      b_grade: 'Predicted grade', b_int: 'Interest match', b_fit: 'Workload fit', ofScore: 'of score',
+      save: '☆ Save to my list', saved: '★ In my list — remove',
+      toastSaved: 'Saved to your list', toastRemoved: 'Removed from your list',
+      l_title: 'My list',
+      l_help: 'Courses you save stay here for next time. Tick 2–3 to compare them.',
+      l_empty: 'You have not saved any courses yet. Tap ☆ on a recommendation to add it here.',
+      l_notAvail: 'not available for your year',
+      cmpTitle: 'Compare', cmpHint: 'Tick at least 2 courses to compare.', cmpMax: 'Up to 3 courses can be compared',
+      cmpRows: { score: 'Score', pred: 'Grade', conf: 'Confidence', exam: 'Exam', ects: 'ECTS', hours: 'Workload' },
+      confShort: { High: 'High', Medium: 'Medium', Low: 'Low' },
+      langBtn: 'ΕΛ', langAria: 'Αλλαγή σε Ελληνικά'
+    }
+  };
+
+  /* ---------- data ---------- */
+  var DEPTS = [
+    { id: 'mc', el: 'Μάρκετινγκ και Επικοινωνίας', en: 'Marketing and Communication', demo: true },
+    { id: 'econ', el: 'Οικονομικής Επιστήμης', en: 'Economics' },
+    { id: 'afm', el: 'Λογιστικής και Χρηματοοικονομικής', en: 'Accounting and Finance' },
+    { id: 'mst', el: 'Διοικητικής Επιστήμης και Τεχνολογίας', en: 'Management Science and Technology' },
+    { id: 'inf', el: 'Πληροφορικής', en: 'Informatics' }
+  ];
+  var YEARS = ['1', '2', '3', '4', '4+'];
+  var CHIPS = [
+    { id: 'Marketing', el: 'Μάρκετινγκ', en: 'Marketing' },
+    { id: 'Data', el: 'Δεδομένα', en: 'Data' },
+    { id: 'Law', el: 'Δίκαιο', en: 'Law' },
+    { id: 'Finance', el: 'Χρηματοοικονομικά', en: 'Finance' },
+    { id: 'Creative', el: 'Δημιουργικότητα', en: 'Creative' },
+    { id: 'People', el: 'Άνθρωποι', en: 'People' },
+    { id: 'Technology', el: 'Τεχνολογία', en: 'Technology' }
+  ];
+  var WORKLOAD = {
+    1: { el: 'Πολύ λίγο', en: 'Very light', hours: 2 },
+    2: { el: 'Λίγο', en: 'Light', hours: 4 },
+    3: { el: 'Μέτριο', en: 'Medium', hours: 6 },
+    4: { el: 'Πολύ', en: 'Heavy', hours: 8 },
+    5: { el: 'Πάρα πολύ', en: 'Very heavy', hours: 10 }
+  };
+  var WEIGHTS = {
+    balanced: { g: 50, i: 30, w: 20 },
+    interest: { g: 30, i: 50, w: 20 },
+    grade:    { g: 60, i: 20, w: 20 }
+  };
+  var CONF_DOTS = { High: '●●●', Medium: '●●○', Low: '●○○' };
+
+  /* Core courses a student may have passed (baseline = typical grade used by the demo model). */
+  var CORE = [
+    { id: 'Statistics', el: 'Στατιστική', en: 'Statistics', base: 8 },
+    { id: 'Microeconomics', el: 'Μικροοικονομική', en: 'Microeconomics', base: 7 },
+    { id: 'Marketing', el: 'Αρχές Μάρκετινγκ', en: 'Principles of Marketing', base: 9 },
+    { id: 'Accounting', el: 'Λογιστική', en: 'Accounting', base: 6 },
+    { id: 'English', el: 'Αγγλικά', en: 'English', base: 9 },
+    { id: 'Macroeconomics', el: 'Μακροοικονομική', en: 'Macroeconomics', base: 7 },
+    { id: 'Management', el: 'Οργάνωση και Διοίκηση', en: 'Management', base: 7 },
+    { id: 'Psychology', el: 'Ψυχολογία', en: 'Psychology', base: 7 },
+    { id: 'Informatics', el: 'Εισαγωγή στην Πληροφορική', en: 'Intro to Computing', base: 7 }
+  ];
+  var DEFAULT_GRADES = { Statistics: 8, Microeconomics: 7, Marketing: 9, Accounting: 6, English: 9 };
+
+  var ELECTIVES = [
+    { id: 'cb', el: 'Συμπεριφορά Καταναλωτή', en: 'Consumer Behavior',
+      bel: 'Πώς οι άνθρωποι επιλέγουν, αγοράζουν και μένουν πιστοί σε προϊόντα.', ben: 'How people choose, buy and stay loyal to products.',
+      chips: ['Marketing', 'People', 'Creative'], diff: 3, hours: 6, lo: 8.0, hi: 9.0, from: 2, ects: 6,
+      exam: { el: 'Τελική 70% · Εργασία 30%', en: 'Final 70% · Project 30%' }, exempt: false,
+      rel: [['Marketing', 'το αντικείμενο του μαθήματος', 'the subject itself'], ['Psychology', 'το κομμάτι της ψυχολογίας', 'the psychology part'], ['English', 'το διάβασμα που απαιτεί', 'the reading it involves']] },
+    { id: 'dm', el: 'Ψηφιακό Μάρκετινγκ', en: 'Digital Marketing',
+      bel: 'Καμπάνιες σε μηχανές αναζήτησης, social media και email.', ben: 'Running campaigns across search, social media and email.',
+      chips: ['Marketing', 'Creative', 'Technology'], diff: 3, hours: 6, lo: 7.5, hi: 8.5, from: 3, ects: 6,
+      exam: { el: 'Απαλλακτική εργασία', en: 'Project only (no final exam)' }, exempt: true,
+      rel: [['Marketing', 'το αντικείμενο του μαθήματος', 'the subject itself'], ['Statistics', 'τα analytics των καμπανιών', 'campaign analytics'], ['Informatics', 'τα ψηφιακά εργαλεία', 'the digital tools']] },
+    { id: 'da', el: 'Ανάλυση Δεδομένων', en: 'Data Analytics',
+      bel: 'Εύρεση μοτίβων σε επιχειρηματικά δεδομένα με στατιστική και λογισμικό.', ben: 'Finding patterns in business data with statistics and software.',
+      chips: ['Data', 'Technology', 'Finance'], diff: 4, hours: 9, lo: 7.0, hi: 8.0, from: 2, ects: 6,
+      exam: { el: 'Τελική 60% · Εργασία 40%', en: 'Final 60% · Project 40%' }, exempt: false,
+      rel: [['Statistics', 'τη στατιστική που είναι η βάση του', 'the statistics at its core'], ['Informatics', 'το λογισμικό που χρησιμοποιεί', 'the software it uses'], ['Microeconomics', 'την ποσοτική σκέψη', 'quantitative thinking']] },
+    { id: 'bl', el: 'Εμπορικό Δίκαιο', en: 'Business Law',
+      bel: 'Συμβάσεις, κανόνες εταιρειών και δικαιώματα καταναλωτών.', ben: 'Contracts, company rules and consumer rights.',
+      chips: ['Law', 'People'], diff: 3, hours: 6, lo: 6.0, hi: 7.5, from: 1, ects: 5,
+      exam: { el: 'Μόνο τελική εξέταση', en: 'Final exam only' }, exempt: false,
+      rel: [['English', 'το πολύ διάβασμα', 'the heavy reading'], ['Management', 'τη λειτουργία των εταιρειών', 'how companies work'], ['Microeconomics', 'το πώς οι κανόνες επηρεάζουν τις αγορές', 'how rules shape markets']] },
+    { id: 'en', el: 'Επιχειρηματικότητα', en: 'Entrepreneurship',
+      bel: 'Από μια ιδέα σε business plan και pitch.', ben: 'Turning an idea into a business plan and a pitch.',
+      chips: ['Creative', 'Finance', 'People'], diff: 4, hours: 9, lo: 6.5, hi: 8.0, from: 3, ects: 6,
+      exam: { el: 'Απαλλακτική εργασία (business plan)', en: 'Project only (business plan)' }, exempt: true,
+      rel: [['Microeconomics', 'τις αγορές και την τιμολόγηση', 'markets and pricing'], ['Marketing', 'την παρουσίαση μιας ιδέας', 'pitching an idea'], ['Accounting', 'τον προϋπολογισμό', 'budgeting']] },
+    { id: 'br', el: 'Διοίκηση Μάρκας', en: 'Brand Management',
+      bel: 'Πώς χτίζεται και προστατεύεται ένα brand.', ben: 'How a brand is built and protected.',
+      chips: ['Marketing', 'Creative'], diff: 3, hours: 6, lo: 7.5, hi: 8.5, from: 3, ects: 6,
+      exam: { el: 'Τελική 50% · Εργασία 50%', en: 'Final 50% · Project 50%' }, exempt: false,
+      rel: [['Marketing', 'το αντικείμενο του μαθήματος', 'the subject itself'], ['Psychology', 'την αντίληψη του καταναλωτή', 'consumer perception'], ['Management', 'τη στρατηγική', 'strategy']] },
+    { id: 'pr', el: 'Δημόσιες Σχέσεις', en: 'Public Relations',
+      bel: 'Επικοινωνία οργανισμών με κοινό, ΜΜΕ και κοινωνία.', ben: 'How organisations talk to the public and the media.',
+      chips: ['People', 'Creative'], diff: 2, hours: 4, lo: 7.5, hi: 8.5, from: 1, ects: 5,
+      exam: { el: 'Απαλλακτική εργασία', en: 'Project only (no final exam)' }, exempt: true,
+      rel: [['English', 'τη γραπτή επικοινωνία', 'written communication'], ['Marketing', 'το πλαίσιο της επικοινωνίας', 'the communication context'], ['Psychology', 'την πειθώ', 'persuasion']] },
+    { id: 'cf', el: 'Χρηματοοικονομική Διοίκηση', en: 'Corporate Finance',
+      bel: 'Επενδύσεις, χρηματοδότηση και αξία μιας εταιρείας.', ben: 'Investment, funding and company value.',
+      chips: ['Finance', 'Data'], diff: 4, hours: 9, lo: 6.5, hi: 7.5, from: 2, ects: 6,
+      exam: { el: 'Μόνο τελική εξέταση', en: 'Final exam only' }, exempt: false,
+      rel: [['Accounting', 'τις οικονομικές καταστάσεις', 'financial statements'], ['Statistics', 'τους υπολογισμούς ρίσκου', 'risk calculations'], ['Macroeconomics', 'το οικονομικό περιβάλλον', 'the economic context']] }
+  ];
+
+  /* ---------- state ---------- */
+  var lang = 'el', dept = 'mc', year = '2', workload = 3, priority = 'balanced';
+  var selected, grades, order, openId = null, from6 = 5, from7 = 5;
+  var savedIds = [], cmpIds = [];
+
+  function store(k, v) { try { localStorage.setItem('myuni.v2.' + k, JSON.stringify(v)); } catch (e) {} }
+  function load(k, d) { try { var v = localStorage.getItem('myuni.v2.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+
+  function resetState() {
+    selected = new Set(['Marketing', 'Creative']);
+    grades = {}; order = [];
+    Object.keys(DEFAULT_GRADES).forEach(function (k) { grades[k] = DEFAULT_GRADES[k]; order.push(k); });
+    dept = 'mc'; year = '2'; workload = 3; priority = 'balanced'; openId = null;
+  }
+
+  /* ---------- helpers ---------- */
+  function t(k) { return T[lang][k]; }
+  function nm(o) { return o[lang]; }
+  function $(id) { return document.getElementById(id); }
+  function clamp(n, a, b) { return Math.min(b, Math.max(a, n)); }
+  function f1(n) { return n.toFixed(1).replace('.', lang === 'el' ? ',' : '.'); }
+  function yearNum() { return year === '4+' ? 5 : parseInt(year, 10); }
+  function course(id) {
+    for (var i = 0; i < CORE.length; i++) { if (CORE[i].id === id) { return CORE[i]; } }
+    for (var j = 0; j < ELECTIVES.length; j++) { if (ELECTIVES[j].id === id) { return ELECTIVES[j]; } }
+    return null;
+  }
+  function elective(id) { for (var i = 0; i < ELECTIVES.length; i++) { if (ELECTIVES[i].id === id) { return ELECTIVES[i]; } } return null; }
+  function hasGrade(id) { return order.indexOf(id) !== -1 && grades[id] !== null; }
+  function passed(id) { return order.indexOf(id) !== -1 && grades[id] !== null; }
+  function available() {
+    return ELECTIVES.filter(function (e) { return e.from <= yearNum() && !passed(e.id); });
+  }
+
+  /* ---------- demo "model" ---------- */
+  function score1(e) {
+    var w = WEIGHTS[priority];
+    var have = e.rel.filter(function (r) { return hasGrade(r[0]); });
+    var devs = have.map(function (r) { return grades[r[0]] - course(r[0]).base; });
+    var avg = devs.length ? devs.reduce(function (a, b) { return a + b; }, 0) / devs.length : 0;
+    var lo = clamp(e.lo + 0.3 * avg, 0, 10), hi = clamp(e.hi + 0.3 * avg, 0, 10);
+    if (have.length <= 1) { lo = clamp(lo - 0.5, 0, 10); hi = clamp(hi + 0.5, 0, 10); }
+    var mid = (lo + hi) / 2;
+    var conf = have.length >= 3 ? 'High' : have.length === 2 ? 'Medium' : 'Low';
+    var matched = e.chips.filter(function (c) { return selected.has(c); });
+    var overlap = matched.length / e.chips.length;
+    var fit = clamp(1 - Math.abs(workload - e.diff) / 4, 0, 1);
+    var gradeP = mid / 10;
+    var score = Math.round(w.g * gradeP + w.i * overlap + w.w * fit);
+    return { e: e, id: e.id, lo: lo, hi: hi, mid: mid, conf: conf, have: have, matched: matched,
+      overlap: overlap, fit: fit, gradeP: gradeP, score: score, range: f1(lo) + '–' + f1(hi) };
+  }
+  function compute() {
+    var out = available().map(score1);
+    out.sort(function (a, b) { return b.score - a.score || b.mid - a.mid; });
+    return out;
+  }
+
+  function confPill(c) {
+    return '<span class="pill ' + c.toLowerCase() + '"><span aria-hidden="true">' + CONF_DOTS[c] + '</span>' + t('confTxt')[c] + '</span>';
+  }
+  function examTag(e) { return '<span class="tag' + (e.exempt ? ' exempt' : '') + '">' + nm(e.exam) + '</span>'; }
+  function toast(msg) {
+    var el = $('toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(el._h); el._h = setTimeout(function () { el.classList.remove('show'); }, 1800);
+  }
+
+  /* ---------- language ---------- */
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.title = lang === 'el' ? 'MyUni – Επιλογή μαθημάτων (V2)' : 'MyUni – Elective Recommender (V2)';
+    document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
+    $('langBtn').textContent = t('langBtn');
+    $('langBtn').setAttribute('aria-label', t('langAria'));
+    $('slider').setAttribute('aria-label', t('workload'));
+    $('years').setAttribute('aria-label', t('year'));
+    $('prio').setAttribute('aria-label', t('priority'));
+    buildDepts(); buildYears(); buildChips(); buildPrio(); buildGrades(); renderWorkload(); renderTop(); renderListBtns();
+    var active = document.querySelector('.screen.active');
+    var n = active ? parseInt(active.id.slice(1), 10) : 1;
+    if (n === 5) { renderResults(); }
+    if (n === 6) { renderDetail(); }
+    if (n === 7) { renderList(); }
+  }
+
+  /* ---------- builders ---------- */
+  function buildDepts() {
+    $('dept').innerHTML = DEPTS.map(function (d) {
+      return '<option value="' + d.id + '"' + (d.id === dept ? ' selected' : '') + '>' + nm(d) + '</option>';
+    }).join('');
+  }
+  function buildYears() {
+    $('years').innerHTML = YEARS.map(function (y) {
+      return '<button class="chip" data-action="year" data-year="' + y + '" aria-label="' + t('yearLabel')(y) + '" aria-pressed="' + (year === y) + '">' + y + '</button>';
+    }).join('');
+    var n = ELECTIVES.filter(function (e) { return e.from <= yearNum(); }).length;
+    $('picked').textContent = t('picked')(t('yearLabel')(year), n);
+  }
+  function buildChips() {
+    $('chips').innerHTML = CHIPS.map(function (c) {
+      return '<button class="chip" data-action="chip" data-chip="' + c.id + '" aria-pressed="' + selected.has(c.id) + '">' + nm(c) + '</button>';
+    }).join('');
+  }
+  function buildPrio() {
+    $('prio').innerHTML = Object.keys(WEIGHTS).map(function (k) {
+      return '<button class="chip" data-action="prio" data-p="' + k + '" aria-pressed="' + (priority === k) + '">' + t('prio')[k] + '</button>';
+    }).join('');
+    $('prioHelp').textContent = t('prioHelp')(WEIGHTS[priority]);
+  }
+  function buildGrades() {
+    $('grades').innerHTML = order.map(function (id) {
+      var c = course(id), g = grades[id], nt = g === null;
+      return '<div class="gwrap"><div class="row' + (nt ? ' nt' : '') + '">' +
+        '<label class="sub" for="g-' + id + '">' + nm(c) + '</label>' +
+        '<div class="stepper">' +
+        '<button class="sbtn" data-action="dec" data-s="' + id + '" aria-label="−"' + (nt ? ' disabled' : '') + '>−</button>' +
+        '<input id="g-' + id + '" data-s="' + id + '" type="number" inputmode="decimal" min="0" max="10" step="0.5" value="' + (nt ? '' : g) + '"' + (nt ? ' disabled placeholder="—"' : '') + '>' +
+        '<button class="sbtn" data-action="inc" data-s="' + id + '" aria-label="+"' + (nt ? ' disabled' : '') + '>+</button>' +
+        '</div></div>' +
+        '<div class="rowtools"><button class="mini" data-action="nt" data-s="' + id + '" aria-pressed="' + nt + '">' + t('notTaken') + '</button>' +
+        '<button class="mini" data-action="rm" data-s="' + id + '">✕ ' + t('remove') + '</button></div></div>';
+    }).join('');
+    var core = CORE.filter(function (c) { return order.indexOf(c.id) === -1; });
+    var el = ELECTIVES.filter(function (c) { return order.indexOf(c.id) === -1; });
+    $('addSel').innerHTML = '<option value="">' + t('addPh') + '</option>' +
+      (core.length ? '<optgroup label="' + t('addCore') + '">' + core.map(function (c) { return '<option value="' + c.id + '">' + nm(c) + '</option>'; }).join('') + '</optgroup>' : '') +
+      (el.length ? '<optgroup label="' + t('addElect') + '">' + el.map(function (c) { return '<option value="' + c.id + '">' + nm(c) + '</option>'; }).join('') + '</optgroup>' : '');
+    $('addSel').setAttribute('aria-label', t('addPh'));
+  }
+  function renderWorkload() {
+    var w = WORKLOAD[workload];
+    $('slider').value = workload;
+    $('wl').textContent = t('hoursTxt')(nm(w), w.hours);
+  }
+  function renderTop() {
+    var r = compute()[0];
+    $('top').innerHTML = r
+      ? '<span class="k">' + t('topNow') + '</span><strong>' + nm(r.e) + '</strong><span class="s">' + t('topLine')(r.score, r.range) + '</span>'
+      : '<span class="s">' + t('noResults') + '</span>';
+  }
+  function renderListBtns() {
+    $('listBtn').textContent = t('myList')(savedIds.length);
+    $('welcomeList').textContent = t('myList')(savedIds.length);
+    $('welcomeList').style.display = savedIds.length ? '' : 'none';
+  }
+
+  function starBtn(id) {
+    var on = savedIds.indexOf(id) !== -1;
+    return '<button class="star" data-action="star" data-id="' + id + '" aria-pressed="' + on + '" aria-label="' + (on ? t('saved') : t('save')) + '">' + (on ? '★' : '☆') + '</button>';
+  }
+
+  function renderResults() {
+    var res = compute();
+    var topics = CHIPS.filter(function (c) { return selected.has(c.id); }).map(nm);
+    var d = DEPTS.filter(function (x) { return x.id === dept; })[0];
+    $('summary').textContent = nm(d) + ' · ' + t('yearLabel')(year) + ' · ' + (topics.length ? topics.join(', ') : t('noTopics')) + ' · ' + t('wlShort') + ': ' + nm(WORKLOAD[workload]);
+    $('deptNote').textContent = d.demo ? '' : t('deptNote');
+    $('deptNote').style.display = d.demo ? 'none' : '';
+    $('list').innerHTML = res.length ? res.map(function (r, i) {
+      return '<div class="card">' + starBtn(r.id) +
+        '<button class="cardbtn" data-action="open" data-id="' + r.id + '">' +
+        '<span class="c-top"><span class="rank">' + (i + 1) + '</span>' +
+        '<span class="c-name">' + nm(r.e) + (i === 0 ? '<em class="best">' + t('best') + '</em>' : '') + '</span>' +
+        '<span class="c-score"><b>' + r.score + '</b><small>/100</small></span></span>' +
+        '<span class="c-mid"><span>' + t('pred') + ': <b>' + r.range + '</b></span>' + confPill(r.conf) + '</span>' +
+        '<span class="c-info">' + examTag(r.e) + '<span class="tag">' + r.e.ects + ' ECTS</span><span class="tag">' + t('hoursWk')(r.e.hours) + '</span></span>' +
+        '<span class="meter" aria-hidden="true"><i style="width:' + r.score + '%"></i></span>' +
+        '<span class="c-go">' + t('seeWhy') + ' <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>' +
+        '</button></div>';
+    }).join('') : '<p class="empty">' + t('noResults') + '</p>';
+    renderListBtns();
+  }
+
+  function bar(label, weight, value) {
+    var pct = Math.round(value * 100);
+    return '<div class="part"><div class="pl"><span>' + label + ' <small>(' + weight + '% ' + t('ofScore') + ')</small></span><b>' + pct + '%</b></div>' +
+      '<span class="meter" aria-hidden="true"><i style="width:' + pct + '%"></i></span></div>';
+  }
+
+  function renderDetail() {
+    var res = compute(), r = null, rank = 0;
+    res.forEach(function (x, i) { if (x.id === openId) { r = x; rank = i + 1; } });
+    if (!r) { r = score1(elective(openId)); rank = '–'; }
+    var e = r.e, w = WEIGHTS[priority];
+    var reasons = e.rel.map(function (rel) {
+      var c = course(rel[0]);
+      if (hasGrade(rel[0])) {
+        var g = grades[rel[0]];
+        return '<li>' + t('reason')(nm(c), String(g).replace('.', lang === 'el' ? ',' : '.'), t('tone')(g), lang === 'el' ? rel[1] : rel[2]) + '</li>';
+      }
+      return '<li class="miss">' + t('missing')(nm(c)) + '</li>';
+    });
+    var matchedNames = CHIPS.filter(function (c) { return r.matched.indexOf(c.id) !== -1; }).map(nm);
+    var fitText = (matchedNames.length ? t('matched')(matchedNames.join(', ')) : t('noMatch')) +
+      t('wlLine')(t('diff')[e.diff], nm(WORKLOAD[workload]).toLowerCase());
+    $('detail').innerHTML =
+      '<h1 id="h6" tabindex="-1">' + nm(e) + '</h1>' +
+      '<p class="help">' + (lang === 'el' ? e.bel : e.ben) + '</p>' +
+      '<div class="hero"><span class="k">' + t('d_pred') + '</span>' +
+      '<span class="big">' + r.range + '</span>' + confPill(r.conf) +
+      '<span class="k2">' + t('d_rank')(r.score, rank, res.length) + '</span></div>' +
+      '<div class="facts">' +
+      '<div class="fact wide"><span>' + t('d_exam') + '</span>' + nm(e.exam) + '</div>' +
+      '<div class="fact"><span>' + t('d_ects') + '</span>' + e.ects + '</div>' +
+      '<div class="fact"><span>' + t('d_hours') + '</span>' + t('hoursWk')(e.hours) + '</div>' +
+      '<div class="fact wide"><span>' + t('d_years') + '</span>' + t('fromYear')(e.from) + '</div>' +
+      '</div>' +
+      '<h2 class="label">' + t('d_why') + '</h2>' +
+      '<ol class="why">' + reasons.join('') + '</ol>' +
+      '<p class="fitline">' + fitText + '</p>' +
+      '<details class="legend" style="margin-top:12px"><summary>' + t('conf_q') + '</summary><p>' + t('conf_a') + '</p></details>' +
+      '<h2 class="label">' + t('d_build') + '</h2>' +
+      bar(t('b_grade'), w.g, r.gradeP) + bar(t('b_int'), w.i, r.overlap) + bar(t('b_fit'), w.w, r.fit) +
+      '<p class="note">' + t('estimates') + '</p>';
+    var on = savedIds.indexOf(e.id) !== -1;
+    $('detailStar').textContent = on ? t('saved') : t('save');
+    $('detailStar').setAttribute('data-id', e.id);
+    $('detailStar').className = on ? 'secondary' : 'primary';
+  }
+
+  function renderList() {
+    cmpIds = cmpIds.filter(function (id) { return savedIds.indexOf(id) !== -1; });
+    if (!savedIds.length) {
+      $('savedList').innerHTML = '<p class="empty">' + t('l_empty') + '</p>';
+      $('compare').innerHTML = '';
+      return;
+    }
+    var avail = available().map(function (e) { return e.id; });
+    $('savedList').innerHTML = savedIds.map(function (id) {
+      var e = elective(id), r = score1(e), ok = avail.indexOf(id) !== -1;
+      return '<div class="saved"><label><input type="checkbox" data-cmp="' + id + '"' + (cmpIds.indexOf(id) !== -1 ? ' checked' : '') + '>' +
+        '<span>' + nm(e) + '<small>' + r.score + '/100 · ' + nm(e.exam) + (ok ? '' : ' · ' + t('l_notAvail')) + '</small></span></label>' +
+        '<button class="star" style="position:static" data-action="star" data-id="' + id + '" aria-pressed="true" aria-label="' + t('saved') + '">★</button></div>';
+    }).join('');
+    if (cmpIds.length < 2) {
+      $('compare').innerHTML = '<h2 class="label">' + t('cmpTitle') + '</h2><p class="out">' + t('cmpHint') + '</p>';
+      return;
+    }
+    var rs = cmpIds.map(function (id) { return score1(elective(id)); });
+    var bestScore = Math.max.apply(null, rs.map(function (r) { return r.score; }));
+    var bestMid = Math.max.apply(null, rs.map(function (r) { return r.mid; }));
+    var R = t('cmpRows');
+    function row(label, fn, winFn) {
+      return '<tr><th scope="row">' + label + '</th>' + rs.map(function (r) {
+        return '<td' + (winFn && winFn(r) ? ' class="win"' : '') + '>' + fn(r) + '</td>';
+      }).join('') + '</tr>';
+    }
+    $('compare').innerHTML = '<h2 class="label">' + t('cmpTitle') + '</h2>' +
+      '<table class="cmp"><thead><tr><th></th>' + rs.map(function (r) { return '<th scope="col">' + nm(r.e) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      row(R.score, function (r) { return r.score + '/100'; }, function (r) { return r.score === bestScore; }) +
+      row(R.pred, function (r) { return r.range; }, function (r) { return r.mid === bestMid; }) +
+      row(R.conf, function (r) { return t('confShort')[r.conf]; }) +
+      row(R.exam, function (r) { return nm(r.e.exam); }) +
+      row(R.ects, function (r) { return r.e.ects; }) +
+      row(R.hours, function (r) { return t('hoursWk')(r.e.hours); }) +
+      '</tbody></table>';
+  }
+
+  /* ---------- navigation ---------- */
+  function go(n) {
+    for (var i = 1; i <= 7; i++) { $('s' + i).classList.toggle('active', i === n); }
+    if (n === 3) { renderWorkload(); renderTop(); }
+    if (n === 4) { buildGrades(); }
+    if (n === 5) { renderResults(); }
+    if (n === 6) { renderDetail(); }
+    if (n === 7) { renderList(); }
+    var scroller = document.querySelector('#s' + n + ' .content');
+    if (scroller) { scroller.scrollTop = 0; }
+    var h = $('h' + n);
+    if (h) { h.focus({ preventScroll: true }); }
+  }
+  function current() { var a = document.querySelector('.screen.active'); return a ? parseInt(a.id.slice(1), 10) : 1; }
+
+  function setGrade(s, v) {
+    v = clamp(Math.round(v * 2) / 2, 0, 10);
+    grades[s] = v;
+    var input = $('g-' + s);
+    if (input) { input.value = v; }
+  }
+  function toggleStar(id) {
+    var i = savedIds.indexOf(id);
+    if (i === -1) {
+      savedIds.push(id);
+      if (cmpIds.length < 3) { cmpIds.push(id); }
+      toast(t('toastSaved'));
+    } else {
+      savedIds.splice(i, 1);
+      toast(t('toastRemoved'));
+    }
+    store('saved', savedIds); store('cmp', cmpIds);
+    renderListBtns();
+    var n = current();
+    if (n === 5) { renderResults(); }
+    if (n === 6) { renderDetail(); }
+    if (n === 7) { renderList(); }
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener('click', function (ev) {
+    var el = ev.target.closest('[data-action]');
+    if (!el) { return; }
+    var a = el.getAttribute('data-action'), s = el.getAttribute('data-s');
+    if (a === 'go') {
+      var to = parseInt(el.getAttribute('data-to'), 10);
+      if (to === 7) { from7 = current(); }
+      go(to);
+    }
+    else if (a === 'lang') { lang = lang === 'el' ? 'en' : 'el'; store('lang', lang); applyLang(); }
+    else if (a === 'inc') { setGrade(s, grades[s] + 0.5); }
+    else if (a === 'dec') { setGrade(s, grades[s] - 0.5); }
+    else if (a === 'nt') {
+      grades[s] = grades[s] === null ? (course(s).base || 7) : null;
+      buildGrades();
+    }
+    else if (a === 'rm') {
+      order.splice(order.indexOf(s), 1); delete grades[s];
+      buildGrades();
+    }
+    else if (a === 'add') {
+      var v = $('addSel').value;
+      if (v && order.indexOf(v) === -1) { order.push(v); grades[v] = course(v).base || 8; buildGrades(); }
+    }
+    else if (a === 'year') { year = el.getAttribute('data-year'); buildYears(); }
+    else if (a === 'prio') { priority = el.getAttribute('data-p'); buildPrio(); renderTop(); }
+    else if (a === 'chip') {
+      var c = el.getAttribute('data-chip');
+      if (selected.has(c)) { selected.delete(c); } else { selected.add(c); }
+      el.setAttribute('aria-pressed', selected.has(c));
+      renderTop();
+    }
+    else if (a === 'open') { openId = el.getAttribute('data-id'); from6 = current(); go(6); }
+    else if (a === 'star') { toggleStar(el.getAttribute('data-id')); }
+    else if (a === 'back6') { go(from6 === 7 ? 7 : 5); }
+    else if (a === 'back7') { go(from7 === 1 ? 1 : 5); }
+    else if (a === 'reset') {
+      resetState(); buildDepts(); buildYears(); buildChips(); buildPrio(); buildGrades(); renderWorkload(); go(1);
+    }
+  });
+
+  document.addEventListener('change', function (ev) {
+    var el = ev.target;
+    if (el.matches('input[data-s]')) {
+      var s = el.getAttribute('data-s'), v = parseFloat(String(el.value).replace(',', '.'));
+      if (isNaN(v)) { v = grades[s]; }
+      setGrade(s, v);
+    } else if (el.matches('input[data-cmp]')) {
+      var id = el.getAttribute('data-cmp');
+      if (el.checked) {
+        if (cmpIds.length >= 3) { el.checked = false; toast(t('cmpMax')); return; }
+        cmpIds.push(id);
+      } else { cmpIds.splice(cmpIds.indexOf(id), 1); }
+      store('cmp', cmpIds); renderList();
+    } else if (el.id === 'dept') { dept = el.value; }
+  });
+
+  $('slider').addEventListener('input', function (ev) {
+    workload = parseInt(ev.target.value, 10);
+    renderWorkload(); renderTop();
+  });
+
+  /* ---------- init ---------- */
+  resetState();
+  lang = load('lang', 'el') === 'en' ? 'en' : 'el';
+  savedIds = load('saved', []).filter(function (id) { return !!elective(id); });
+  cmpIds = load('cmp', []).filter(function (id) { return savedIds.indexOf(id) !== -1; });
+  applyLang();
+})();
+</script>
+</body>
+</html>
